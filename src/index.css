@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #08090b;
+  --color-ink-900: #0c0e12;
+  --color-ink-850: #11141a;
+  --color-ink-800: #161a22;
+  --color-ink-700: #1f242e;
+  --color-ink-600: #2c3340;
+  --color-ink-500: #4a5364;
+  --color-ink-400: #7b869a;
+  --color-ink-300: #a8b2c4;
+  --color-ink-100: #e6ebf2;
+  --color-acid: #d4ff3f;
+  --color-acid-dim: #9fbf2c;
+  --color-cyan: #4cc9f0;
+  --color-rose: #fb7185;
+  --color-amber: #fbbf24;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-ink-950);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+::selection {
+  background: rgba(212, 255, 63, 0.25);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #232936;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333c4d;
+}
+
+/* Neo-brutalist panel: hard edge + offset shadow */
+.brutal {
+  border: 1px solid var(--color-ink-700);
+  box-shadow: 3px 3px 0 0 #000;
+}
+.brutal-hover {
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.12s ease;
+}
+.brutal-hover:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 #000;
+  border-color: var(--color-ink-500);
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-400);
+}
+
+/* React Flow overrides */
+.react-flow__background {
+  background: var(--color-ink-950);
+}
+.react-flow__minimap {
+  background: #0c0e12 !important;
+  border: 1px solid #1f242e;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 0 #000;
+}
+.react-flow__minimap-mask {
+  fill: rgba(8, 9, 11, 0.7);
+}
+.react-flow__attribution {
+  display: none;
+}
+.react-flow__edge-path {
+  stroke: #4a5364;
+  stroke-width: 1.6;
+}
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--color-acid);
+}
+.react-flow__connection-path {
+  stroke: var(--color-acid);
+}
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  background: #0c0e12;
+  border: 1.5px solid #4a5364;
+}
+.react-flow__handle:hover {
+  border-color: var(--color-acid);
+  background: var(--color-acid);
+}
+.react-flow__node.selected .ov-node {
+  outline: 2px solid var(--color-acid);
+  outline-offset: 4px;
+}
+.react-flow__node.preview-ghost {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.react-flow__node.preview-ghost .ov-node {
+  outline: 2px dashed var(--color-acid);
+  outline-offset: 4px;
+}
+.react-flow__node.move-target .ov-node {
+  outline: 2px dashed var(--color-amber);
+  outline-offset: 4px;
+}
+.react-flow__resize-control.handle {
+  border-radius: 0;
+  border-color: var(--color-acid);
+  background: var(--color-ink-900);
+}
+.react-flow__edge-text {
+  fill: var(--color-ink-300);
+  font-size: 10px;
+  font-family: var(--font-mono);
+}
+.react-flow__edge-textbg {
+  fill: var(--color-ink-950);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.anim-in {
+  animation: fadeUp 0.22s ease both;
+}
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse-dot {
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
