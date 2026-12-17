@@ -5,6 +5,8 @@ import {
 } from 'lucide-react'
 import { useUI } from '../lib/store'
 
+const closeSidebarOnMobile = () => { if (typeof window !== 'undefined' && window.innerWidth < 1024) useUI.getState().setSidebarOpen(false) }
+
 const GROUPS = [
   { label: 'WORKSPACE', items: [
     { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -62,7 +64,7 @@ export default function Sidebar() {
               <span className="flex-1 h-px bg-ink-800" />
             </div>
             {g.items.map(({ to, label, icon: Icon, end }) => (
-              <NavLink key={to} to={to} end={end as boolean | undefined} className={linkCls}>
+              <NavLink key={to} to={to} end={end as boolean | undefined} className={linkCls} onClick={closeSidebarOnMobile}>
                 {({ isActive }) => (
                   <>
                     <Icon size={15} className={isActive ? 'text-acid' : 'text-ink-500 group-hover:text-ink-300'} />
@@ -76,7 +78,7 @@ export default function Sidebar() {
       </nav>
 
       <div className="p-3 border-t border-ink-700">
-        <NavLink to="/ai-providers" className="flex items-center gap-2 px-2 py-1.5 bg-ink-850 brutal-hover border border-ink-700">
+        <NavLink to="/ai-providers" className="flex items-center gap-2 px-2 py-1.5 bg-ink-850 brutal-hover border border-ink-700" onClick={closeSidebarOnMobile}>
           <CpuIcon size={14} className={ai?.connected ? 'text-acid' : 'text-rose'} />
           <div className="min-w-0">
             <div className="text-[11px] leading-tight truncate">{ai?.connected ? 'IA ligada' : 'IA offline'}</div>

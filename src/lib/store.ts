@@ -16,6 +16,8 @@ interface UIState {
   refreshAiStatus: () => Promise<void>
   rightOpen: boolean
   setRightOpen: (v: boolean) => void
+  sidebarOpen: boolean
+  setSidebarOpen: (v: boolean) => void
   rightTab: 'ai' | 'props'
   setRightTab: (t: 'ai' | 'props') => void
   selectedNode: CanvasNode | null
@@ -35,7 +37,7 @@ let toastId = 1
 
 const initialTheme: 'dark' | 'light' =
   (typeof localStorage !== 'undefined' && (localStorage.getItem('omniview-theme') as 'dark' | 'light' | null)) ||
-  (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+  'light'
 
 if (typeof document !== 'undefined') document.documentElement.dataset.theme = initialTheme
 
@@ -55,8 +57,10 @@ export const useUI = create<UIState>((set, get) => ({
       set({ aiStatus: { connected: false, url: '', models: [], configured_model: '', error: 'API offline' } })
     }
   },
-  rightOpen: true,
+  rightOpen: (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true),
   setRightOpen: (v) => set({ rightOpen: v }),
+  sidebarOpen: (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true),
+  setSidebarOpen: (v) => set({ sidebarOpen: v }),
   rightTab: 'ai',
   setRightTab: (t) => set({ rightTab: t }),
   selectedNode: null,

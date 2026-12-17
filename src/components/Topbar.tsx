@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, Search, Plus, PanelRight, Sparkles, FolderKanban, ListChecks, BookOpen, Sun, Moon } from 'lucide-react'
+import { Bell, Search, Plus, PanelRight, Sparkles, FolderKanban, ListChecks, BookOpen, Sun, Moon, Menu } from 'lucide-react'
 import { api } from '../lib/api'
 import { useUI } from '../lib/store'
 import type { AppNotification, InsightResult } from '../lib/types'
@@ -17,6 +17,7 @@ export default function Topbar() {
   const refreshAi = useUI((s) => s.refreshAiStatus)
   const rightOpen = useUI((s) => s.rightOpen)
   const setRightOpen = useUI((s) => s.setRightOpen)
+  const setSidebarOpen = useUI((s) => s.setSidebarOpen)
   const dataRev = useUI((s) => s.dataRev)
   const theme = useUI((s) => s.theme)
   const setTheme = useUI((s) => s.setTheme)
@@ -83,6 +84,9 @@ export default function Topbar() {
 
   return (
     <header className="h-12 shrink-0 border-b border-ink-700 bg-ink-900 flex items-center gap-3 px-3">
+      <button onClick={() => setSidebarOpen(true)} className="lg:hidden flex items-center border border-ink-700 bg-ink-850 px-2 py-1.5 cursor-pointer hover:border-ink-500 shrink-0" title="Menu">
+        <Menu size={14} className="text-ink-300" />
+      </button>
       {/* Global search */}
       <div ref={boxRef} className="relative flex-1 max-w-[520px]">
         <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-500" />

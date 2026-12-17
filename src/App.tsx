@@ -48,14 +48,20 @@ function Toasts() {
 
 function Shell() {
   const refreshAi = useUI((s) => s.refreshAiStatus)
+  const sidebarOpen = useUI((s) => s.sidebarOpen)
+  const setSidebarOpen = useUI((s) => s.setSidebarOpen)
+  const rightOpen = useUI((s) => s.rightOpen)
   const [showOnboarding, setShowOnboarding] = useState(false)
   useEffect(() => { refreshAi() }, [refreshAi])
   useEffect(() => {
     api.workspaceStatus().then((st) => { if (st.needs_onboarding) setShowOnboarding(true) }).catch(() => { })
   }, [])
   return (
-    <div className="h-screen w-screen flex overflow-hidden">
-      <Sidebar />
+    <div className="h-screen w-screen flex overflow-hidden relative">
+      {sidebarOpen && <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setSidebarOpen(false)} />}
+      <div className={`fixed lg:static inset-y-0 left-0 z-50 lg:z-auto h-full transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+        <Sidebar />
+      </div>
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar />
         <div className="flex-1 flex min-h-0">
@@ -79,7 +85,11 @@ function Shell() {
               <Route path="*" element={<div className="p-6 text-sm text-ink-400">Página não encontrada.</div>} />
             </Routes>
           </main>
-          <RightPanel />
+          {rightOpen && (
+            <div className={`fixed lg:static inset-y-0 right-0 z-50 lg:z-auto h-full transition-transform duration-200 ${rightOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
+              <RightPanel />
+            </div>
+          )}
         </div>
       </div>
       <Toasts />
