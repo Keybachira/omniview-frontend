@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, Search, Plus, PanelRight, Sparkles, FolderKanban, ListChecks, BookOpen } from 'lucide-react'
+import { Bell, Search, Plus, PanelRight, Sparkles, FolderKanban, ListChecks, BookOpen, Sun, Moon } from 'lucide-react'
 import { api } from '../lib/api'
 import { useUI } from '../lib/store'
 import type { AppNotification, InsightResult } from '../lib/types'
@@ -18,6 +18,8 @@ export default function Topbar() {
   const rightOpen = useUI((s) => s.rightOpen)
   const setRightOpen = useUI((s) => s.setRightOpen)
   const dataRev = useUI((s) => s.dataRev)
+  const theme = useUI((s) => s.theme)
+  const setTheme = useUI((s) => s.setTheme)
   const [q, setQ] = useState('')
   const [res, setRes] = useState<Results | null>(null)
   const [open, setOpen] = useState(false)
@@ -193,8 +195,12 @@ export default function Topbar() {
           )}
         </div>
 
+        <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title="Alternar tema"
+          className="flex items-center border border-ink-700 bg-ink-850 px-2 py-1.5 cursor-pointer hover:border-ink-500">
+          {theme === 'dark' ? <Sun size={14} className="text-acid" /> : <Moon size={14} className="text-acid" />}
+        </button>
         <button onClick={() => nav('/projects?new=1')} title="Novo projeto"
-          className="flex items-center gap-1 bg-acid text-ink-950 px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer hover:bg-[#e2ff70] transition-colors">
+          className="flex items-center gap-1 bg-acid text-ink-950 px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer hover:opacity-90 transition-colors">
           <Plus size={13} /> Novo
         </button>
         <button onClick={() => setRightOpen(!rightOpen)} title="Painel lateral"

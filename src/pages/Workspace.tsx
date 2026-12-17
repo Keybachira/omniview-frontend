@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Activity, AlertTriangle, ArrowUpRight, CheckCircle2, Clock, Code, FolderKanban, FolderOpen, GitBranch, Layers,
-  RefreshCw, ScanSearch, Wrench,
+  RefreshCw, ScanSearch, Wrench, Search, Compass,
 } from 'lucide-react'
 import { api, fmtDate } from '../lib/api'
 import type { LocalDashboardData } from '../lib/types'
@@ -10,7 +10,7 @@ import { useUI } from '../lib/store'
 import { ANALYSIS_COLOR, ANALYSIS_LABEL, CHANGE_COLOR, CHANGE_LABEL, fmtAgo, fmtDateTime, progressOf, shortPath } from '../lib/local'
 import { Badge, Btn, Empty, PageHeader, Panel, PriorityBadge, Progress, STATUS_COLOR, STATUS_LABEL, StatusBadge } from '../components/ui'
 
-const card = 'brutal bg-ink-900 p-4 anim-in'
+const card = 'brutal hud bg-ink-850 p-4 anim-in'
 
 export default function Workspace() {
   const nav = useNavigate()
@@ -19,6 +19,8 @@ export default function Workspace() {
   const [data, setData] = useState<LocalDashboardData | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [query, setQuery] = useState('')
 
   const load = useCallback(() => {
     api.localDashboard(30).then(setData).catch((e) => setErr(e.message))
@@ -52,6 +54,14 @@ export default function Workspace() {
   ]
   const maxTech = Math.max(1, ...data.tech_counts.map((t) => t.count))
   const unimported = data.local_projects.filter((p) => !p.imported_project_id)
+  const filteredProjects = data.local_projects.filter((p) => [p.name, p.path, ...p.languages, ...p.frameworks, p.app_type].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const selected = data.local_projects.find((p) => p.id === selectedId) || null
+
+  useEffect(() => {
+    if (!data) return
+    if (!selectedId && data.local_projects.length) setSelectedId(data.local_projects[0].id)
+    if (selectedId && !data.local_projects.some((p) => p.id === selectedId)) setSelectedId(data.local_projects[0]?.id ?? null)
+  }, [data, selectedId])
 
   return (
     <div className="h-full overflow-y-auto p-6">
@@ -61,18 +71,72 @@ export default function Workspace() {
         <Btn variant="primary" onClick={() => nav('/explorer')}><ArrowUpRight size={13} /> Project Explorer</Btn>
       </PageHeader>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 mb-4">
-        {kpis.map((c, i) => (
-          <div key={c.label} className={card} style={{ animationDelay: `${i * 35}ms` }}>
-            <div className="flex items-center justify-between mb-3">
-              <span className="mono-label leading-tight">{c.label}</span>
-              <c.icon size={15} style={{ color: c.color }} className="shrink-0" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 mb-4">
+        <Panel title="Projetos locais" className="lg:col-span-4">
+          <div className="p-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Search size={13} className="text-ink-500" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Pesquisar projeto…"
+                className="flex-1 bg-ink-950 border border-ink-700 px-2 py-1 text-[11px] outline-none focus:border-acid" />
             </div>
-            <div className="text-2xl font-semibold tracking-tight" style={{ color: c.color }}>{c.value}</div>
-            <div className="text-[10.5px] text-ink-500 mt-1 leading-snug">{c.sub}</div>
+            <div className="space-y-1 max-h-[260px] overflow-y-auto pr-1">
+              {filteredProjects.length === 0 && <div className="text-[11px] text-ink-500 p-2">Sem projetos descobertos.</div>}
+              {filteredProjects.map((p) => (
+                <button key={p.id} onClick={() => setSelectedId(p.id)}
+                  className={`w-full text-left px-2 py-2 border transition-colors ${selectedId === p.id ? 'border-acid bg-ink-800' : 'border-ink-700 bg-ink-850 hover:border-ink-500'}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] text-ink-100 truncate">{p.name}</span>
+                    <span className={`w-1.5 h-1.5 shrink-0 ${p.analysis_status === 'done' ? 'bg-acid' : p.analysis_status === 'error' ? 'bg-rose' : 'bg-amber'}`} />
+                  </div>
+                  <div className="font-mono text-[9px] text-ink-500 truncate mt-0.5">{p.app_type} · {p.languages.slice(0, 2).join(', ') || '—'}</div>
+                </button>
+              ))}
+            </div>
           </div>
-        ))}
+        </Panel>
+
+        <Panel title="Projeto selecionado" className="lg:col-span-5">
+          <div className="p-4">
+            {!selected && <Empty title="Selecione um projeto" hint="Escolha um projeto na lista à esquerda." icon={<FolderOpen size={24} />} />}
+            {selected && (
+              <div className="space-y-3">
+                <div>
+                  <div className="text-[10px] mono-label mb-1">{selected.app_type || 'projeto'}</div>
+                  <h2 className="text-xl display font-semibold tracking-tight">{selected.name}</h2>
+                  <div className="font-mono text-[10px] text-ink-500 mt-1 truncate" title={selected.path}>{selected.path}</div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="bg-ink-850 border border-ink-700 p-2"><span className="mono-label block mb-1">Linguagens</span><span className="text-ink-200">{selected.languages.join(', ') || '—'}</span></div>
+                  <div className="bg-ink-850 border border-ink-700 p-2"><span className="mono-label block mb-1">Frameworks</span><span className="text-ink-200">{selected.frameworks.join(', ') || '—'}</span></div>
+                  <div className="bg-ink-850 border border-ink-700 p-2"><span className="mono-label block mb-1">Análise</span><span className="text-ink-200">{selected.analysis_status}</span></div>
+                  <div className="bg-ink-850 border border-ink-700 p-2"><span className="mono-label block mb-1">Git</span><span className="text-ink-200">{selected.git_present ? selected.git_branch || 'branch' : 'sem git'}</span></div>
+                </div>
+                <div className="text-[11px] text-ink-300 leading-snug">{selected.description || selected.analysis_summary || 'Sem descrição disponível.'}</div>
+                <div className="flex gap-2">
+                  {selected.imported_project_id && <Btn variant="primary" onClick={() => nav(`/projects/${selected.imported_project_id}`)}><ArrowUpRight size={12} /> Abrir projeto</Btn>}
+                  {!selected.imported_project_id && <Btn variant="primary" onClick={() => nav('/explorer')}><ArrowUpRight size={12} /> Importar / analisar</Btn>}
+                  <Btn onClick={() => nav('/explorer')}><Compass size={12} /> Explorer</Btn>
+                </div>
+              </div>
+            )}
+          </div>
+        </Panel>
+
+        <Panel title="Estado do workspace" className="lg:col-span-3">
+          <div className="p-3 space-y-2">
+            {kpis.map((c, i) => (
+              <div key={c.label} className="flex items-center justify-between gap-2 bg-ink-850 border border-ink-700 px-2 py-1.5">
+                <div className="min-w-0">
+                  <div className="mono-label leading-tight truncate">{c.label}</div>
+                  <div className="text-[9px] text-ink-500 truncate">{c.sub}</div>
+                </div>
+                <div className="text-lg display font-semibold shrink-0" style={{ color: c.color }}>{c.value}</div>
+              </div>
+            ))}
+          </div>
+        </Panel>
       </div>
+
 
       {data.local_projects.length === 0 && data.projects.length === 0 && (
         <Panel className="mb-4"><Empty title="Ainda não há projetos" hint="Ligue uma pasta do computador para descobrir projetos reais, ou crie um projeto manual em Projects." icon={<FolderOpen size={26} />} /></Panel>

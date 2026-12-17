@@ -10,6 +10,8 @@ export interface Toast {
 }
 
 interface UIState {
+  theme: 'dark' | 'light'
+  setTheme: (t: 'dark' | 'light') => void
   aiStatus: AiStatus | null
   refreshAiStatus: () => Promise<void>
   rightOpen: boolean
@@ -31,7 +33,19 @@ interface UIState {
 
 let toastId = 1
 
+const initialTheme: 'dark' | 'light' =
+  (typeof localStorage !== 'undefined' && (localStorage.getItem('omniview-theme') as 'dark' | 'light' | null)) ||
+  (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+
+if (typeof document !== 'undefined') document.documentElement.dataset.theme = initialTheme
+
 export const useUI = create<UIState>((set, get) => ({
+  theme: initialTheme,
+  setTheme: (t) => {
+    if (typeof document !== 'undefined') document.documentElement.dataset.theme = t
+    if (typeof localStorage !== 'undefined') localStorage.setItem('omniview-theme', t)
+    set({ theme: t })
+  },
   aiStatus: null,
   refreshAiStatus: async () => {
     try {

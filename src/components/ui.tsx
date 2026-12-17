@@ -63,7 +63,7 @@ export function Btn({ children, onClick, variant = 'default', type = 'button', d
 
 export function Panel({ children, className = '', title, action }: { children: ReactNode; className?: string; title?: string; action?: ReactNode }) {
   return (
-    <div className={`brutal bg-ink-900 ${className}`}>
+    <div className={`brutal hud ${className}`}>
       {title && (
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-ink-700">
           <span className="mono-label">{title}</span>
@@ -135,7 +135,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
   return (
     <div className="flex items-start justify-between gap-4 mb-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-xl font-semibold tracking-tight display">{title}</h1>
         {subtitle && <p className="text-xs text-ink-400 mt-1">{subtitle}</p>}
       </div>
       <div className="flex items-center gap-2">{children}</div>
